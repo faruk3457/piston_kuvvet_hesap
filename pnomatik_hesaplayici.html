@@ -1,0 +1,820 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Cankur Makina Pnömatik Silindir Hesaplayıcı</title>
+
+<!-- PWA -->
+<link rel="manifest" href="manifest-piston.json">
+<meta name="theme-color" content="#2c3e50">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Piston Hesap">
+<link rel="apple-touch-icon" href="apple-touch-icon-piston.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="format-detection" content="telephone=no">
+
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;700;800&family=Barlow:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+
+:root{
+  --bg:#f0ebe3;
+  --surface:#fff;
+  --dark:#1a1410;
+  --steel:#2c3e50;
+  --orange:#e05c1a;
+  --orange2:#f07030;
+  --blue:#3498db;
+  --red:#e74c3c;
+  --muted:#7a7068;
+  --border:#ddd5c8;
+  --radius:6px;
+  --shadow:0 2px 12px rgba(0,0,0,0.08);
+}
+
+body{
+  background:var(--bg);
+  color:var(--dark);
+  font-family:'Barlow',sans-serif;
+  min-height:100vh;
+  padding-top:env(safe-area-inset-top);
+  padding-bottom:env(safe-area-inset-bottom);
+  -webkit-user-select:none;
+  user-select:none;
+  -webkit-touch-callout:none;
+  overscroll-behavior:none;
+}
+
+/* ── HEADER ── */
+header{
+  background:var(--steel);
+  color:#fff;
+  padding:0 1.5rem;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  height:60px;
+  position:sticky;
+  top:0;
+  z-index:100;
+  box-shadow:0 2px 16px rgba(0,0,0,0.2);
+}
+
+.logo{
+  font-family:'Barlow Condensed',sans-serif;
+  font-size:1.25rem;
+  font-weight:800;
+  letter-spacing:1px;
+  display:flex;
+  align-items:center;
+  gap:0.5rem;
+}
+
+.logo-icon{
+  width:30px;height:30px;
+  background:var(--orange);
+  border-radius:4px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:1rem;
+}
+
+.header-sub{
+  font-size:0.65rem;
+  opacity:0.5;
+  font-weight:300;
+  letter-spacing:2px;
+  text-transform:uppercase;
+}
+
+/* ── MAIN ── */
+main{
+  max-width:600px;
+  margin:0 auto;
+  padding:1.25rem;
+}
+
+/* ── CARD ── */
+.card{
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:var(--radius);
+  padding:1.25rem;
+  box-shadow:var(--shadow);
+  margin-bottom:1rem;
+  overflow:hidden;
+}
+
+.card-title{
+  font-family:'Barlow Condensed',sans-serif;
+  font-size:0.7rem;
+  font-weight:700;
+  letter-spacing:3px;
+  text-transform:uppercase;
+  color:var(--muted);
+  margin-bottom:1rem;
+  padding-bottom:0.6rem;
+  border-bottom:1px solid var(--border);
+}
+
+/* ── PISTON SELECT ── */
+.piston-grid{
+  display:grid;
+  grid-template-columns:repeat(7,1fr);
+  gap:0.35rem;
+  margin-bottom:1rem;
+}
+
+.piston-btn{
+  background:#faf8f5;
+  border:1.5px solid var(--border);
+  border-radius:var(--radius);
+  padding:0.5rem 0.2rem;
+  font-family:'Barlow Condensed',sans-serif;
+  font-size:0.8rem;
+  font-weight:700;
+  text-align:center;
+  cursor:pointer;
+  color:var(--muted);
+  transition:all 0.15s;
+}
+
+.piston-btn:hover{border-color:var(--orange);color:var(--orange);}
+.piston-btn.active{background:var(--orange);border-color:var(--orange);color:#fff;}
+
+.piston-btn small{
+  display:block;
+  font-weight:400;
+  font-size:0.6rem;
+  opacity:0.7;
+  margin-top:1px;
+}
+
+/* ── FIELDS ── */
+.field{margin-bottom:0.9rem;}
+
+.field label{
+  display:block;
+  font-size:0.75rem;
+  font-weight:600;
+  color:var(--muted);
+  margin-bottom:0.35rem;
+  letter-spacing:0.5px;
+  text-transform:uppercase;
+}
+
+.field input[type=number], .field input[type=text]{
+  width:100%;
+  background:#ffffff;
+  border:2px solid #c0b8b0;
+  border-radius:var(--radius);
+  color:#000;
+  font-family:'Barlow',sans-serif;
+  font-size:1.05rem;
+  font-weight:700;
+  padding:0.7rem 0.75rem;
+  outline:none;
+  transition:border-color 0.2s, box-shadow 0.2s;
+  -moz-appearance:textfield;
+}
+
+.field input::-webkit-inner-spin-button{-webkit-appearance:none;}
+
+.field input:focus{
+  border-color:var(--orange);
+  box-shadow:0 0 0 3px rgba(224,92,26,0.1);
+}
+
+.field input::placeholder{
+  color:#aaa;
+  font-weight:400;
+}
+
+.field-row{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:0.6rem;
+}
+
+.field .unit-badge{
+  display:inline-block;
+  background:var(--bg);
+  border:1px solid var(--border);
+  border-radius:20px;
+  padding:0.15rem 0.5rem;
+  font-size:0.65rem;
+  color:var(--muted);
+  margin-left:0.3rem;
+  font-weight:600;
+}
+
+/* ── ANGLE SLIDER ── */
+.angle-container{margin-bottom:0.9rem;}
+
+.angle-container label{
+  display:block;
+  font-size:0.75rem;
+  font-weight:600;
+  color:var(--muted);
+  margin-bottom:0.35rem;
+  letter-spacing:0.5px;
+  text-transform:uppercase;
+}
+
+.angle-row{
+  display:flex;
+  align-items:center;
+  gap:0.75rem;
+}
+
+.angle-row input[type=range]{
+  flex:1;
+  -webkit-appearance:none;
+  height:6px;
+  background:linear-gradient(to right, var(--orange) 0%, var(--orange) var(--pct,50%), #ddd5c8 var(--pct,50%));
+  border-radius:3px;
+  outline:none;
+}
+
+.angle-row input[type=range]::-webkit-slider-thumb{
+  -webkit-appearance:none;
+  width:24px;height:24px;
+  background:var(--orange);
+  border-radius:50%;
+  border:3px solid #fff;
+  box-shadow:0 2px 6px rgba(0,0,0,0.2);
+  cursor:pointer;
+}
+
+.angle-value{
+  font-family:'Barlow Condensed',sans-serif;
+  font-size:1.3rem;
+  font-weight:800;
+  color:var(--orange);
+  min-width:50px;
+  text-align:right;
+}
+
+/* ── CALC BUTTON ── */
+.btn-calc{
+  width:100%;
+  padding:0.9rem;
+  background:var(--orange);
+  color:#fff;
+  border:none;
+  border-radius:var(--radius);
+  font-family:'Barlow Condensed',sans-serif;
+  font-size:1.1rem;
+  font-weight:700;
+  letter-spacing:2px;
+  text-transform:uppercase;
+  cursor:pointer;
+  margin-top:0.5rem;
+  transition:background 0.2s, transform 0.1s;
+}
+.btn-calc:hover{background:var(--orange2);}
+.btn-calc:active{transform:scale(0.98);}
+
+/* ── RESULT ── */
+.result-card{
+  background:var(--steel);
+  border-radius:var(--radius);
+  padding:1.25rem;
+  color:#fff;
+  display:none;
+  animation:fadeUp 0.3s ease;
+}
+.result-card.show{display:block;}
+
+@keyframes fadeUp{
+  from{opacity:0;transform:translateY(10px);}
+  to{opacity:1;transform:translateY(0);}
+}
+
+.result-row{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  padding:0.6rem 0;
+}
+
+.result-row + .result-row{
+  border-top:1px solid rgba(255,255,255,0.1);
+}
+
+.result-label{
+  font-size:0.7rem;
+  letter-spacing:2px;
+  text-transform:uppercase;
+  opacity:0.6;
+}
+
+.result-value{
+  font-family:'Barlow Condensed',sans-serif;
+  font-size:1.8rem;
+  font-weight:800;
+  line-height:1;
+}
+
+.result-value.itme{color:var(--blue);}
+.result-value.cekme{color:var(--red);}
+.result-value.alan{color:var(--orange2);}
+
+.result-unit{
+  font-size:0.8rem;
+  opacity:0.6;
+  margin-left:0.2rem;
+  font-weight:400;
+}
+
+/* ── CANVAS (Piston Diagram) ── */
+.diagram-card{
+  background:var(--steel);
+  border-radius:var(--radius);
+  padding:1rem;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  margin-bottom:1rem;
+}
+
+.diagram-card canvas{
+  border-radius:4px;
+}
+
+.diagram-label{
+  color:rgba(255,255,255,0.5);
+  font-size:0.65rem;
+  letter-spacing:2px;
+  text-transform:uppercase;
+  margin-top:0.6rem;
+}
+
+/* ── FORMULA ── */
+.formula-box{
+  background:var(--bg);
+  border-radius:var(--radius);
+  padding:0.8rem 1rem;
+  font-family:monospace;
+  font-size:0.75rem;
+  color:var(--steel);
+  line-height:1.8;
+  border-left:3px solid var(--orange);
+  margin-top:0.5rem;
+}
+
+/* ── INFO ── */
+.info-card{
+  background:#fff7f2;
+  border:1.5px solid #f5c9a8;
+  border-radius:var(--radius);
+  padding:0.8rem 1rem;
+  font-size:0.78rem;
+  color:var(--muted);
+  margin-bottom:1rem;
+  line-height:1.5;
+}
+
+.info-card strong{color:var(--orange);font-size:0.85rem;}
+
+/* ── TABLE ── */
+.spec-table{
+  width:100%;
+  border-collapse:collapse;
+  font-size:0.75rem;
+  margin-top:0.5rem;
+}
+
+.spec-table th{
+  background:var(--steel);
+  color:#fff;
+  padding:0.4rem 0.5rem;
+  font-family:'Barlow Condensed',sans-serif;
+  font-weight:700;
+  letter-spacing:1px;
+  text-align:center;
+}
+
+.spec-table td{
+  padding:0.35rem 0.5rem;
+  border-bottom:1px solid var(--border);
+  text-align:center;
+  font-weight:600;
+}
+
+.spec-table tr:nth-child(even){background:#faf8f5;}
+.spec-table tr.active-row{background:rgba(224,92,26,0.12);color:var(--orange);}
+
+@media(max-width:400px){
+  .piston-grid{grid-template-columns:repeat(5,1fr);}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <div class="logo-icon">⚙</div>
+    PNÖMATİK SİLİNDİR HESAPLAYICI
+  </div>
+  <span class="header-sub">Cankur Makina</span>
+</header>
+
+<main>
+
+  <!-- Piston Diyagramı -->
+  <div class="diagram-card">
+    <canvas id="pistonCanvas" width="300" height="180"></canvas>
+    <span class="diagram-label">Piston Pozisyonu</span>
+  </div>
+
+  <!-- Piston Çapı Seçimi -->
+  <div class="card">
+    <div class="card-title">Piston Çapı Seçimi</div>
+    <div class="piston-grid" id="pistonGrid"></div>
+
+    <div class="info-card" id="secim-info">
+      Bir piston çapı seçin. Mil çapı otomatik belirlenecektir.
+    </div>
+
+    <div class="card-title">Parametreler</div>
+
+    <div class="field-row">
+      <div class="field">
+        <label>Piston Çapı <span class="unit-badge">mm</span></label>
+        <input type="number" id="inp-piston" placeholder="40" min="1">
+      </div>
+      <div class="field">
+        <label>Mil Çapı <span class="unit-badge">mm</span></label>
+        <input type="number" id="inp-mil" placeholder="16" min="1">
+      </div>
+    </div>
+
+    <div class="field-row">
+      <div class="field">
+        <label>Strok <span class="unit-badge">mm</span></label>
+        <input type="number" id="inp-strok" value="100" placeholder="100" min="1">
+      </div>
+      <div class="field">
+        <label>Hava Basıncı <span class="unit-badge">bar</span></label>
+        <input type="number" id="inp-basinc" value="6" placeholder="6" min="0" step="0.1">
+      </div>
+    </div>
+
+    <div class="angle-container">
+      <label>Çalışma Açısı</label>
+      <div class="angle-row">
+        <input type="range" id="inp-aci" min="0" max="180" value="90" oninput="updateAngle(this)">
+        <span class="angle-value" id="aci-val">90°</span>
+      </div>
+    </div>
+
+    <button class="btn-calc" onclick="hesapla()">HESAPLA</button>
+  </div>
+
+  <!-- Sonuçlar -->
+  <div class="result-card" id="res-card">
+    <div class="result-row">
+      <div>
+        <div class="result-label">Piston Alanı</div>
+        <div class="result-value alan" id="res-alan">— <span class="result-unit">cm²</span></div>
+      </div>
+    </div>
+    <div class="result-row">
+      <div>
+        <div class="result-label">İtme Kuvveti</div>
+        <div class="result-value itme" id="res-itme">— <span class="result-unit">N</span></div>
+      </div>
+      <div style="text-align:right">
+        <div class="result-label">kgf</div>
+        <div class="result-value itme" id="res-itme-kgf" style="font-size:1.2rem;opacity:0.7;">—</div>
+      </div>
+    </div>
+    <div class="result-row">
+      <div>
+        <div class="result-label">Çekme Kuvveti</div>
+        <div class="result-value cekme" id="res-cekme">— <span class="result-unit">N</span></div>
+      </div>
+      <div style="text-align:right">
+        <div class="result-label">kgf</div>
+        <div class="result-value cekme" id="res-cekme-kgf" style="font-size:1.2rem;opacity:0.7;">—</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Formüller -->
+  <div class="card">
+    <div class="card-title">Hesap Formülleri</div>
+    <div class="formula-box">
+      A<sub>itme</sub> = π × (D/2)² <br>
+      A<sub>çekme</sub> = π × ((D/2)² - (d/2)²)<br>
+      F = A × P × sin(α)<br>
+      <small style="opacity:0.6">D = Piston çapı | d = Mil çapı | P = Basınç | α = Açı</small>
+    </div>
+  </div>
+
+  <!-- Standart Tablo -->
+  <div class="card">
+    <div class="card-title">Standart Piston / Mil Çapları</div>
+    <table class="spec-table" id="specTable">
+      <thead>
+        <tr><th>Piston Çapı (mm)</th><th>Mil Çapı (mm)</th></tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </div>
+
+</main>
+
+<script>
+// ──────────────────────────────────────────────────────────
+// VERİTABANI
+// ──────────────────────────────────────────────────────────
+const TABLO = {
+  "10":"4", "12":"6", "16":"6", "20":"8",
+  "25":"10", "32":"12", "40":"16", "50":"20",
+  "63":"20", "80":"25", "100":"25", "125":"32",
+  "160":"40", "200":"40"
+};
+
+const CAPS = Object.keys(TABLO);
+let seciliCap = "40";
+
+// ──────────────────────────────────────────────────────────
+// PISTON SEÇİM BUTONLARI
+// ──────────────────────────────────────────────────────────
+function buildGrid(){
+  const grid = document.getElementById('pistonGrid');
+  grid.innerHTML = CAPS.map(c => `
+    <div class="piston-btn ${c===seciliCap?'active':''}" onclick="selectCap('${c}',this)">
+      ⌀${c}
+      <small>mil:${TABLO[c]}</small>
+    </div>
+  `).join('');
+}
+
+function selectCap(cap, el){
+  seciliCap = cap;
+  document.querySelectorAll('.piston-btn').forEach(b=>b.classList.remove('active'));
+  el.classList.add('active');
+  
+  document.getElementById('inp-piston').value = cap;
+  document.getElementById('inp-mil').value = TABLO[cap];
+  
+  document.getElementById('secim-info').innerHTML = 
+    `<strong>⌀${cap} mm</strong> piston seçildi → Mil çapı: <strong>${TABLO[cap]} mm</strong>`;
+  
+  highlightTableRow(cap);
+}
+
+// ──────────────────────────────────────────────────────────
+// TABLO
+// ──────────────────────────────────────────────────────────
+function buildTable(){
+  const tbody = document.querySelector('#specTable tbody');
+  tbody.innerHTML = CAPS.map(c => `
+    <tr id="row-${c}" class="${c===seciliCap?'active-row':''}">
+      <td>${c}</td><td>${TABLO[c]}</td>
+    </tr>
+  `).join('');
+}
+
+function highlightTableRow(cap){
+  document.querySelectorAll('#specTable tr').forEach(r=>r.classList.remove('active-row'));
+  const row = document.getElementById('row-'+cap);
+  if(row) row.classList.add('active-row');
+}
+
+// ──────────────────────────────────────────────────────────
+// AÇI SLIDER
+// ──────────────────────────────────────────────────────────
+function updateAngle(el){
+  const v = el.value;
+  const pct = (v / 180) * 100;
+  el.style.setProperty('--pct', pct + '%');
+  document.getElementById('aci-val').textContent = v + '°';
+  drawPiston(parseFloat(v));
+}
+
+// ──────────────────────────────────────────────────────────
+// PİSTON DİYAGRAMI (Canvas)
+// ──────────────────────────────────────────────────────────
+function drawPiston(aci){
+  const canvas = document.getElementById('pistonCanvas');
+  const ctx = canvas.getContext('2d');
+  const W = canvas.width, H = canvas.height;
+  const cx = 80, cy = H - 40;
+  
+  ctx.clearRect(0, 0, W, H);
+  
+  // Arka plan grid
+  ctx.strokeStyle = 'rgba(255,255,255,0.05)';
+  ctx.lineWidth = 1;
+  for(let i=0;i<W;i+=20){ ctx.beginPath();ctx.moveTo(i,0);ctx.lineTo(i,H);ctx.stroke(); }
+  for(let i=0;i<H;i+=20){ ctx.beginPath();ctx.moveTo(0,i);ctx.lineTo(W,i);ctx.stroke(); }
+  
+  // Taban çizgisi
+  ctx.strokeStyle = 'rgba(255,255,255,0.15)';
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.moveTo(20, cy);
+  ctx.lineTo(W-20, cy);
+  ctx.stroke();
+  
+  // Silindir gövdesi (sabit)
+  ctx.fillStyle = 'rgba(224,92,26,0.15)';
+  ctx.strokeStyle = 'rgba(224,92,26,0.6)';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.roundRect(cx-25, cy-50, 50, 55, 4);
+  ctx.fill();
+  ctx.stroke();
+  
+  // Pivot noktası
+  ctx.fillStyle = '#e05c1a';
+  ctx.beginPath();
+  ctx.arc(cx, cy, 6, 0, Math.PI*2);
+  ctx.fill();
+  
+  // Piston kolu
+  const rad = aci * Math.PI / 180;
+  const kolUzunluk = 120;
+  const xUc = cx + kolUzunluk * Math.cos(rad);
+  const yUc = cy - kolUzunluk * Math.sin(rad);
+  
+  // Kol gölgesi
+  ctx.strokeStyle = 'rgba(52,152,219,0.2)';
+  ctx.lineWidth = 16;
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  ctx.moveTo(cx, cy);
+  ctx.lineTo(xUc, yUc);
+  ctx.stroke();
+  
+  // Kol
+  ctx.strokeStyle = '#3498db';
+  ctx.lineWidth = 10;
+  ctx.beginPath();
+  ctx.moveTo(cx, cy);
+  ctx.lineTo(xUc, yUc);
+  ctx.stroke();
+  
+  // Piston ucu
+  ctx.fillStyle = '#3498db';
+  ctx.beginPath();
+  ctx.arc(xUc, yUc, 7, 0, Math.PI*2);
+  ctx.fill();
+  ctx.strokeStyle = '#fff';
+  ctx.lineWidth = 2;
+  ctx.stroke();
+  
+  // Açı yayı
+  ctx.strokeStyle = '#e05c1a';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.arc(cx, cy, 30, -rad, 0);
+  ctx.stroke();
+  
+  // Açı etiketi
+  ctx.fillStyle = '#e05c1a';
+  ctx.font = "bold 12px 'Barlow Condensed', sans-serif";
+  const labelRad = rad / 2;
+  const lx = cx + 40 * Math.cos(labelRad);
+  const ly = cy - 40 * Math.sin(labelRad);
+  ctx.fillText(aci.toFixed(0)+'°', lx, ly);
+  
+  // F vektörü (kuvvet oku)
+  if(aci > 0 && aci < 180){
+    const fLen = 40;
+    const fDir = rad + Math.PI/2;
+    // Kol ortasından çiz
+    const mx = (cx + xUc)/2;
+    const my = (cy + yUc)/2;
+    const fx = mx + fLen * Math.cos(fDir) * Math.sin(rad);
+    const fy = my - fLen * Math.sin(fDir) * Math.sin(rad);
+    
+    ctx.strokeStyle = 'rgba(231,76,60,0.8)';
+    ctx.lineWidth = 2;
+    ctx.setLineDash([4,3]);
+    ctx.beginPath();
+    ctx.moveTo(mx, my);
+    ctx.lineTo(mx, my - fLen * Math.sin(rad));
+    ctx.stroke();
+    ctx.setLineDash([]);
+    
+    ctx.fillStyle = '#e74c3c';
+    ctx.font = "bold 11px 'Barlow', sans-serif";
+    ctx.fillText('F', mx + 4, my - fLen * Math.sin(rad) - 5);
+  }
+}
+
+// ──────────────────────────────────────────────────────────
+// HESAPLAMA
+// ──────────────────────────────────────────────────────────
+function hesapla(){
+  const d = parseFloat(document.getElementById('inp-piston').value) || 0;
+  const dm = parseFloat(document.getElementById('inp-mil').value) || 0;
+  const bar = parseFloat(document.getElementById('inp-basinc').value) || 0;
+  const aci = parseFloat(document.getElementById('inp-aci').value) || 0;
+  
+  if(d <= 0 || dm <= 0 || bar <= 0){
+    alert('Lütfen değerleri kontrol edin!');
+    return;
+  }
+  
+  // cm cinsinden yarıçaplar (mm/10 = cm, /2 = yarıçap → mm/20)
+  const aItme = Math.PI * Math.pow(d / 20, 2);  // cm²
+  const aCekme = Math.PI * (Math.pow(d / 20, 2) - Math.pow(dm / 20, 2)); // cm²
+  
+  const sinA = Math.sin(aci * Math.PI / 180);
+  const fItme = aItme * bar * 10 * sinA;    // N  (bar*10 = N/cm²)
+  const fCekme = aCekme * bar * 10 * sinA;  // N
+  
+  const rc = document.getElementById('res-card');
+  rc.classList.add('show');
+  
+  document.getElementById('res-alan').innerHTML = fmt(aItme, 2) + ' <span class="result-unit">cm²</span>';
+  document.getElementById('res-itme').innerHTML = fmt(fItme, 1) + ' <span class="result-unit">N</span>';
+  document.getElementById('res-cekme').innerHTML = fmt(fCekme, 1) + ' <span class="result-unit">N</span>';
+  document.getElementById('res-itme-kgf').textContent = fmt(fItme / 9.80665, 1) + ' kgf';
+  document.getElementById('res-cekme-kgf').textContent = fmt(fCekme / 9.80665, 1) + ' kgf';
+  
+  drawPiston(aci);
+}
+
+function fmt(n, dec){
+  if(isNaN(n)||!isFinite(n)) return '—';
+  return parseFloat(n.toFixed(dec)).toLocaleString('tr-TR');
+}
+
+// ──────────────────────────────────────────────────────────
+// INIT
+// ──────────────────────────────────────────────────────────
+buildGrid();
+buildTable();
+
+// Set default values
+document.getElementById('inp-piston').value = '40';
+document.getElementById('inp-mil').value = '16';
+
+// Initial slider style
+const slider = document.getElementById('inp-aci');
+slider.style.setProperty('--pct', '50%');
+
+// Initial piston draw
+drawPiston(90);
+
+// Enter ile hesaplama
+document.addEventListener('keydown', e=>{
+  if(e.key==='Enter') hesapla();
+});
+
+// ──────────────────────────────────────────────────────────
+// PWA: Service Worker
+// ──────────────────────────────────────────────────────────
+if('serviceWorker' in navigator){
+  window.addEventListener('load', ()=>{
+    navigator.serviceWorker.register('./sw-piston.js')
+      .then(r=>console.log('SW registered:', r.scope))
+      .catch(e=>console.log('SW failed:', e));
+  });
+}
+
+// ──────────────────────────────────────────────────────────
+// iOS "Ana Ekrana Ekle" hatırlatma
+// ──────────────────────────────────────────────────────────
+(function(){
+  const isIOS = /iphone|ipad|ipod/.test(navigator.userAgent.toLowerCase());
+  const isStandalone = window.navigator.standalone === true;
+  const dismissed = localStorage.getItem('pwa-piston-dismissed');
+  if(isIOS && !isStandalone && !dismissed){
+    const b = document.createElement('div');
+    b.id='pwa-banner';
+    b.innerHTML=`
+      <style>
+        #pwa-banner{
+          position:fixed;bottom:0;left:0;right:0;
+          background:var(--steel);color:#fff;
+          padding:14px 16px;padding-bottom:calc(14px + env(safe-area-inset-bottom));
+          display:flex;align-items:center;gap:10px;
+          z-index:9999;box-shadow:0 -4px 20px rgba(0,0,0,0.3);
+          font-family:'Barlow',sans-serif;font-size:0.82rem;
+          animation:slideUp 0.4s ease;
+        }
+        #pwa-banner .pi{width:40px;height:40px;background:var(--orange);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:1.2rem;flex-shrink:0;}
+        #pwa-banner .pt{flex:1;line-height:1.4;}
+        #pwa-banner .pt strong{display:block;font-size:0.9rem;margin-bottom:1px;}
+        #pwa-banner .pc{background:none;border:none;color:rgba(255,255,255,0.5);font-size:1.3rem;cursor:pointer;padding:6px;flex-shrink:0;}
+        @keyframes slideUp{from{transform:translateY(100%)}to{transform:translateY(0)}}
+      </style>
+      <div class="pi">⚙</div>
+      <div class="pt"><strong>Ana Ekrana Ekle</strong>Paylaş ⎋ → "Ana Ekrana Ekle"</div>
+      <button class="pc" onclick="this.parentElement.remove();localStorage.setItem('pwa-piston-dismissed','1')">✕</button>
+    `;
+    document.body.appendChild(b);
+  }
+})();
+</script>
+</body>
+</html>
